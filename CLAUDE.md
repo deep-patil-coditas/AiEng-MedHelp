@@ -106,7 +106,8 @@ Rules:
 - **Budget hit (session 03):** best-effort `PARTIAL` answer; the critic still runs; `budgetExhausted: true`; HTTP 200.
 - **Module seams (session 04):** platform owns `GET /api/diseases/{name}` + the registry write, calling a `DiseaseProfileProvider` interface that agent-tools implements (platform ships a `found: false` fallback). Platform exposes `KnowledgeBase` (search, chunksOf) and `RegistryService` and defines the shared records (`DiseaseProfile`, `Citation`, `ChunkHit`).
 - **Restart (session 04):** the vector-store JSON is the source of truth; the H2 document catalog is rebuilt from chunk metadata at startup; the registry resets on restart.
-- **Chunking (session 04):** MD split by `##` section (`section` metadata, sub-split 400/50 tokens); TXT/PDF fixed 400/50 windows (PDF per page). Identical re-upload → 409 by SHA-256.
+- **Chunking (session 04, sizes session 05):** MD split by `##` section (`section` metadata, sub-split 200/30 cl100k tokens); TXT/PDF fixed 200/30 windows (PDF per page). 200 fits all-MiniLM's 256 word-piece window. Identical re-upload → 409 by SHA-256.
+- **Test embeddings (session 05):** `mvnw test` uses a deterministic word-hash `FakeEmbeddingModel`; the real ONNX model is only exercised by a smoke test under `-Peval`. The platform reads time from a `Clock` bean (tests use a mutable clock).
 - **Critic (session 03):** an unsupported mortality figure becomes "not available"; an uncited entry/test/flag is dropped; a partly supported claim gets `unverified: true`. Citation validity (verbatim snippet) is checked in code.
 
 ## Git workflow
@@ -123,7 +124,8 @@ Rules:
 - Session 02: refocus on agent design; simplified the platform. Sessions 01 and 02 ran in one conversation and share the log `sessions/session-01-setup-and-agent-design`.
 - Session 03: `docs/requirements.md`.
 - Session 04: `docs/modules/platform/spec.md`.
-- Next: session 05, `docs/modules/platform/test.md`.
+- Session 05: `docs/modules/platform/test.md` (+ spec amendment: chunk sizes).
+- Next: session 06, `docs/modules/platform/plan.md`.
 
 ## Working with the user
 
