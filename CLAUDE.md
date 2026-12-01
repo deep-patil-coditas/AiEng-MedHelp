@@ -111,6 +111,7 @@ Rules:
 - **Code layout (session 06):** one Maven module / one Boot app, base package `com.aieng.medhelp`, a package per module (`platform`, `tools`, `orchestrator`, `eval`); only `platform.api` is public to other modules (ArchUnit rule added with agent-tools). Spring Boot 3.5.16 + Spring AI 1.1.8.
 - **Implementation commits (session 06):** vertical slices, each a failing `test(<module>)` commit (stubs allowed so tests fail on assertions) then a `feat(<module>)` commit.
 - **Seed figures (session 06):** plausible but distinctive numbers (realistic range, unusual one-decimal precision) so a cited figure proves grounding.
+- **Platform internals (session 07):** `SimpleVectorStoreContent` is package-private in Spring AI 1.1.8, so `ChunkVectorStore` adds pre-embedded chunks through a delegating embedder (still "embed all, then add"). `KnowledgeBase.search` always fills top-k (no relevance threshold). The ONNX model is fetched from GitHub on first real start; where the JVM can't reach it, pass local `file:` URIs via `spring.ai.embedding.transformer.tokenizer.uri` / `.onnx.modelUri`.
 - **Critic (session 03):** an unsupported mortality figure becomes "not available"; an uncited entry/test/flag is dropped; a partly supported claim gets `unverified: true`. Citation validity (verbatim snippet) is checked in code.
 
 ## Git workflow
@@ -129,7 +130,8 @@ Rules:
 - Session 04: `docs/modules/platform/spec.md`.
 - Session 05: `docs/modules/platform/test.md` (+ spec amendment: chunk sizes).
 - Session 06: `docs/modules/platform/plan.md` (+ spec amendment: NOT_FOUND/METHOD_NOT_ALLOWED).
-- Next: session 07, implement `platform` (plan steps 0–10, tests first).
+- Session 07: implemented `platform` (plan steps 0–10, PLAT-T01..T60; + test.md amendment: T55).
+- Next: session 08, `docs/modules/agent-tools/spec.md`.
 
 ## Working with the user
 
