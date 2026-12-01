@@ -202,6 +202,8 @@ Configuration (`medhelp.*`): `vector-store.path`, `chunking.chunk-size` (200), `
 | `FORBIDDEN` | 403 | Role not allowed |
 | `VALIDATION_ERROR` | 400 | Metadata, query parameter or path variable invalid |
 | `DOCUMENT_NOT_FOUND` | 404 | Unknown docId |
+| `NOT_FOUND` | 404 | No handler for the route (authenticated caller; e.g. `/api/metrics/usage` before its module exists) |
+| `METHOD_NOT_ALLOWED` | 405 | Route exists, HTTP method not supported |
 | `DUPLICATE_DOCUMENT` | 409 | Same content hash already indexed |
 | `FILE_TOO_LARGE` | 413 | > 10 MB |
 | `UNSUPPORTED_FORMAT` | 415 | Bad extension, content type or PDF magic |
@@ -238,3 +240,4 @@ save). A failed save after an add rolls the add back from the in-memory store, a
 | D-session04-A8 | Decided without asking | `yearFrom` filter excludes documents without a year; `topK` 1..5 |
 | D-session04-A9 | Decided without asking | Platform defines the shared records (`DiseaseProfile`, `Citation`, `ChunkHit`, `DiagnosisStatus`) that agent modules use |
 | D-session05-Q2 | Which tokenizer counts chunk tokens; 400 tokens exceed the embedding model's 256 word-piece window (found while writing test.md) | jtokkit `cl100k_base`; defaults lowered to 200/30 (supersedes the 400/50 in D-session04-Q3); the heading line counts towards the size |
+| D-session06-A1 | Framework errors (unknown route, wrong method) had no code in §6 and would fall into the 500 catch-all (found while writing plan.md) | Decided without asking: `NOT_FOUND` 404 and `METHOD_NOT_ALLOWED` 405, same `{code, message}` body |
