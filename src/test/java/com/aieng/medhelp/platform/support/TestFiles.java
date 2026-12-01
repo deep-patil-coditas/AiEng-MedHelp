@@ -39,6 +39,10 @@ public final class TestFiles {
                 ## Key symptoms
 
                 Abrupt fever, myalgia (especially calves), conjunctival suffusion, jaundice and oliguria after freshwater exposure.
+
+                ## Synonyms
+
+                Weilsdisease; weilsdisease (icterohaemorrhagic leptospirosis).
                 """;
         return md.getBytes(StandardCharsets.UTF_8);
     }

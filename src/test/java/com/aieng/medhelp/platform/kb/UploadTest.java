@@ -341,12 +341,12 @@ class UploadTest {
         String withYear = docIdOf(upload(Upload.markdown("with-year.md", "quokkafever outbreak report").year("2024"), 201));
         String noYear = docIdOf(upload(Upload.markdown("no-year.md", "quokkafever case notes").year(null), 201));
 
-        List<String> filtered = kb.search(new KbQuery("quokkafever", null, null, 2020, null)).stream()
-                .map(ChunkHit::docId).distinct().toList();
+        List<ChunkHit> filtered = kb.search(new KbQuery("quokkafever", null, null, 2020, null));
         List<String> unfiltered = kb.search(KbQuery.of("quokkafever")).stream()
                 .map(ChunkHit::docId).distinct().toList();
 
-        assertThat(filtered).containsExactly(withYear);
+        assertThat(filtered).extracting(ChunkHit::docId).contains(withYear).doesNotContain(noYear);
+        assertThat(filtered).allSatisfy(h -> assertThat(h.year()).isNotNull().isGreaterThanOrEqualTo(2020));
         assertThat(unfiltered).contains(withYear, noYear);
     }
 }
