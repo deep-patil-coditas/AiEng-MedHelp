@@ -108,6 +108,9 @@ Rules:
 - **Restart (session 04):** the vector-store JSON is the source of truth; the H2 document catalog is rebuilt from chunk metadata at startup; the registry resets on restart.
 - **Chunking (session 04, sizes session 05):** MD split by `##` section (`section` metadata, sub-split 200/30 cl100k tokens); TXT/PDF fixed 200/30 windows (PDF per page). 200 fits all-MiniLM's 256 word-piece window. Identical re-upload → 409 by SHA-256.
 - **Test embeddings (session 05):** `mvnw test` uses a deterministic word-hash `FakeEmbeddingModel`; the real ONNX model is only exercised by a smoke test under `-Peval`. The platform reads time from a `Clock` bean (tests use a mutable clock).
+- **Code layout (session 06):** one Maven module / one Boot app, base package `com.aieng.medhelp`, a package per module (`platform`, `tools`, `orchestrator`, `eval`); only `platform.api` is public to other modules (ArchUnit rule added with agent-tools). Spring Boot 3.5.16 + Spring AI 1.1.8.
+- **Implementation commits (session 06):** vertical slices, each a failing `test(<module>)` commit (stubs allowed so tests fail on assertions) then a `feat(<module>)` commit.
+- **Seed figures (session 06):** plausible but distinctive numbers (realistic range, unusual one-decimal precision) so a cited figure proves grounding.
 - **Critic (session 03):** an unsupported mortality figure becomes "not available"; an uncited entry/test/flag is dropped; a partly supported claim gets `unverified: true`. Citation validity (verbatim snippet) is checked in code.
 
 ## Git workflow
@@ -125,7 +128,8 @@ Rules:
 - Session 03: `docs/requirements.md`.
 - Session 04: `docs/modules/platform/spec.md`.
 - Session 05: `docs/modules/platform/test.md` (+ spec amendment: chunk sizes).
-- Next: session 06, `docs/modules/platform/plan.md`.
+- Session 06: `docs/modules/platform/plan.md` (+ spec amendment: NOT_FOUND/METHOD_NOT_ALLOWED).
+- Next: session 07, implement `platform` (plan steps 0–10, tests first).
 
 ## Working with the user
 
