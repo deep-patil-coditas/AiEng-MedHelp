@@ -1,0 +1,14 @@
+# Test profile: offline (no ONNX download, no chat model), fixed test credentials.
+spring:
+  ai:
+    model:
+      embedding: none
+      chat: none
+
+MEDHELP_DOCTOR_PASSWORD: doctor-pass
+MEDHELP_ADMIN_PASSWORD: admin-pass
+
+logging:
+  level:
+    root: WARN
+    com.aieng.medhelp: INFO
