@@ -45,16 +45,21 @@ public final class TestFiles {
 
     /** Three pages: "page one/two/three" plus one keyword per page. */
     public static byte[] threePagePdf() {
-        String[] words = {"one", "two", "three"};
+        return pdf("page one " + PDF_PAGE_KEYWORDS[0], "page two " + PDF_PAGE_KEYWORDS[1],
+                "page three " + PDF_PAGE_KEYWORDS[2]);
+    }
+
+    /** A PDF with one line of text per page. */
+    public static byte[] pdf(String... pageTexts) {
         try (PDDocument doc = new PDDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            for (int i = 0; i < 3; i++) {
+            for (String text : pageTexts) {
                 PDPage page = new PDPage(PDRectangle.A4);
                 doc.addPage(page);
                 try (PDPageContentStream cs = new PDPageContentStream(doc, page)) {
                     cs.beginText();
                     cs.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 12);
                     cs.newLineAtOffset(72, 700);
-                    cs.showText("page " + words[i] + " " + PDF_PAGE_KEYWORDS[i]);
+                    cs.showText(text);
                     cs.endText();
                 }
             }
