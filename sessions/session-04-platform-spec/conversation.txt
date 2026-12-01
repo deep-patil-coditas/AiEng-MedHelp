@@ -1,0 +1,419 @@
+Session folder : session-04-platform-spec
+Session id     : c01165d5-cb3e-486d-a817-cfbff07902e5
+Started        : 2026-12-01T05:21:36.084Z
+Exported       : 2026-12-01T05:25:41.158Z
+================================================================================
+
+USER:
+can we resume from where we left this project.
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Skill]
+{
+  "skill": "sdd-workflow",
+  "args": "resume project — next is session 04: docs/modules/platform/spec.md"
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+Launching skill: sdd-workflow
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Bash]
+{
+  "command": "cd \"/c/Users/Coditas-Admin/Desktop/All Projects/AiEng-MedHelp\" && node ~/.claude/skills/sdd-workflow/scripts/sdd-status.mjs; ls sessions docs; f=$(ls -d sessions/session-03*/ | head -1); tail -n 60 \"$f/conversation.txt\"; wc -l docs/requirements.md",
+  "description": "Show SDD status and tail of last session log"
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+CLAUDE.md      : yes
+requirements.md: yes
+export tool    : yes
+modules (from CLAUDE.md):
+  platform       - - -
+  agent-tools    - - -
+  agent-orchestrator - - -
+  agent-eval     - - -
+last session   : session-03-requirements
+this session   : 04
+next doc step  : write docs/modules/platform/spec.md (or implement earlier modules first — check code)
+docs:
+requirements.md
+
+sessions:
+session-01-setup-and-agent-design
+session-03-requirements
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+e5934bc docs: record session 03 decisions in CLAUDE.md
+e33a375 docs: add requirements
+faaa09d chore(sessions): add session 01-02 conversation log
+
+--------------------------------------------------------------------------------
+
+ASSISTANT:
+I've written `docs/requirements.md` and recorded your session 03 answers in `CLAUDE.md`. Both are committed and pushed: `e33a375` (requirements) and `e5934bc` (CLAUDE.md).
+
+**Your answers:**
+1. **Seed files:** we write our own ~12 sample documents, each clearly labelled synthetic.
+2. **Diseases covered:** fever and general illness: TB, Hodgkin lymphoma, HIV, endocarditis, falciparum malaria, dengue, typhoid, sepsis, brucellosis, sarcoidosis, influenza and pneumonia.
+3. **Clarifying questions:** the doctor gets a provisional answer plus 1–3 questions, and the answer is refined in the same session. Red flags are always shown straight away.
+4. **Limit reached:** the agent returns its best partial answer and marks it as cut short. The checker step still runs.
+5. **Unsupported claims:** an unsupported mortality figure becomes "not available", anything with no valid citation is dropped, and partly supported claims are marked unverified.
+
+**What's in the doc:** most of the detail is on the agent:
+- the three steps (structure, reason, verify);
+- the inputs, outputs and limits of each of the 6 tools;
+- the full s
+... [truncated 2141 chars]
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Bash]
+{
+  "command": "cd \"/c/Users/Coditas-Admin/Desktop/All Projects/AiEng-MedHelp\" && cat docs/requirements.md; echo ======; grep -n \"^## \" ~/.claude/skills/sdd-workflow/references/templates.md",
+  "description": "Read requirements and template section headings"
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+# AiEng-MedHelp — Requirements
+
+Status: draft for approval (session 03). Source of truth for project-wide decisions: `CLAUDE.md`.
+Per CLAUDE.md, the agent sections (§5–§9) carry the most detail; the platform sections stay short.
+
+## 1. Purpose and scope
+
+AiEng-MedHelp is a **diagnosis assistant agent for doctors**. A doctor types the current patient's symptoms in free
+text. The agent returns red flags, a ranked differential with mortality figures, the tests that best separate the
+candidates, and clarifying questions when it cannot separate them. Every claim is grounded in, and cited from, the
+research/facts documents in the knowledge base.
+
+The project's real subject is **agent design**: the architecture, the tool contracts, guardrails, efficiency and
+evaluation. The application around the agent is deliberately thin.
+
+**In scope**
+- The diagnosis agent (structure → reason → verify) with 6 tools, session memory, structured output and budgets.
+- Disease search (mortality + facts, with citations).
+- A knowledge base: seeded at startup, extended by upload (PDF/TXT/MD), searchable immediately.
+- A registry audit log of searches and diagnoses.
+- An offline golden-case evaluation that calls the real Claude models.
+
+**Out of scope**
+- Patient records of any kind. Patient information exists only inside uploaded documents (e.g. case reports).
+- A UI. The interface is REST only.
+- Treatment or prescribing advice.
+- Persisting symptom text anywhere.
+- Using the LLM's general medical knowledge as a source of facts (it may reason, but not supply facts or figures).
+- Document approval workflows, versioning, multi-tenancy, or production deployment.
+- Languages other than English.
+
+## 2. Glossary
+
+| Term | Meaning |
+|------|---------|
+| Document | An uploaded or seeded research/facts file with metadata (title, diseases, type, source, year). |
+| Type | `RESEARCH` (studies, case reports) or `FACT` (fact sheets: mortality, symptoms, criteria). |
+| Chunk | A text fragment of a document,
+... [truncated 22813 chars]
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Bash]
+{
+  "command": "sed -n 23,42p ~/.claude/skills/sdd-workflow/references/templates.md",
+  "description": "Read the spec.md template section"
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+## spec.md — `docs/modules/<module>/spec.md`
+
+```markdown
+# <module> — Specification
+Status: draft | approved (session NN, YYYY-MM-DD)
+Implements: FR-…, NFR-…, EC-…
+
+## 1. Responsibility          (what it does and does not do)
+## 2. Public interface        (types, signatures, records/enums with fields)
+## 3. Behaviour rules
+| ID | Rule | Requirement(s) | Example (input → result) |
+|---|---|---|---|
+| <MODULE>-S01 | … | FR-… | … |
+## 4. Data shapes             (every field, type, nullability)
+## 5. Edge cases              | case | behaviour | sample data |
+## 6. Errors                  (what fails, how it's reported, never-crash guarantees)
+## 7. Out of scope
+## 8. Decision log
+```
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: AskUserQuestion]
+{
+  "questions": [
+    {
+      "question": "Q1/4 — Module boundary: `GET /api/diseases/{name}` (FR-TOOL-20) is a platform endpoint, but it reuses `get_disease_profile`, which the agent-tools module builds later (module 2). How should platform handle this?",
+      "header": "Disease API",
+      "multiSelect": false,
+      "options": [
+        {
+          "label": "Interface in platform (Recommended)",
+          "description": "Platform owns the endpoint and registry write and calls a `DiseaseProfileProvider` interface; agent-tools implements it. Platform tests mock the provider."
+        },
+        {
+          "label": "Move endpoint to agent-tools",
+          "description": "Platform drops the disease-search endpoint; agent-tools adds it with its tool, writing the registry via a platform service."
+        },
+        {
+          "label": "Simple version in platform",
+          "description": "Platform ships a basic retrieval-only profile now; agent-tools replaces it later with the real tool."
+        },
+        {
+          "label": "Defer to orchestrator",
+          "description": "Disease search becomes part of the orchestrator module, which wires all APIs together."
+        }
+      ]
+    }
+  ]
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+Your questions have been answered: "Q1/4 — Module boundary: `GET /api/diseases/{name}` (FR-TOOL-20) is a platform endpoint, but it reuses `get_disease_profile`, which the agent-tools module builds later (module 2). How should platform handle this?"="Interface in platform (Recommended)". You can now continue with these answers in mind.
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: AskUserQuestion]
+{
+  "questions": [
+    {
+      "question": "Q2/4 — Restart consistency: NFR-07 saves the vector store to a JSON file so uploads survive a restart, but H2 is in-memory, so after a restart the document catalog (title, uploader, upload time) and the registry would be lost while the chunks remain. How should this be resolved?",
+      "header": "Restart",
+      "multiSelect": false,
+      "options": [
+        {
+          "label": "Rebuild catalog from chunks (Recommended)",
+          "description": "At startup, rebuild the documents table from chunk metadata in the vector store (store uploader + uploadedAt in chunk metadata too). Registry stays in-memory and resets on restart."
+        },
+        {
+          "label": "H2 file mode",
+          "description": "Switch H2 to a file database so documents and registry both persist alongside the vector store JSON."
+        },
+        {
+          "label": "Don't persist anything",
+          "description": "Vector store in memory too; uploads are lost on restart and seeds re-indexed every start (changes NFR-07)."
+        },
+        {
+          "label": "Separate documents.json",
+          "description": "Persist the document catalog to its own JSON file next to the vector store; registry resets on restart."
+        }
+      ]
+    }
+  ]
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+Your questions have been answered: "Q2/4 — Restart consistency: NFR-07 saves the vector store to a JSON file so uploads survive a restart, but H2 is in-memory, so after a restart the document catalog (title, uploader, upload time) and the registry would be lost while the chunks remain. How should this be resolved?"="Rebuild catalog from chunks (Recommended)". You can now continue with these answers in mind.
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: AskUserQuestion]
+{
+  "questions": [
+    {
+      "question": "Q3/4 — Chunking: `get_disease_profile` must pull mortality, symptoms, risk factors and criteria from FACT sheets (e.g. the TB FACT sheet has a '## Mortality' section). How should documents be split into chunks?",
+      "header": "Chunking",
+      "multiSelect": false,
+      "options": [
+        {
+          "label": "Heading-aware for MD (Recommended)",
+          "description": "MD split by `##` section (section name stored in chunk metadata, long sections sub-split ~400 tokens); TXT/PDF use fixed ~400-token chunks with ~50 overlap."
+        },
+        {
+          "label": "Fixed tokens for all",
+          "description": "Every format split into ~400-token chunks with ~50-token overlap; no section metadata."
+        },
+        {
+          "label": "Paragraph-based",
+          "description": "Split on blank lines, merging small paragraphs up to ~400 tokens; no section metadata."
+        },
+        {
+          "label": "Whole section, no limit",
+          "description": "One chunk per `##` section regardless of length; TXT/PDF one chunk per page."
+        }
+      ]
+    }
+  ]
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+Your questions have been answered: "Q3/4 — Chunking: `get_disease_profile` must pull mortality, symptoms, risk factors and criteria from FACT sheets (e.g. the TB FACT sheet has a '## Mortality' section). How should documents be split into chunks?"="Heading-aware for MD (Recommended)". You can now continue with these answers in mind.
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: AskUserQuestion]
+{
+  "questions": [
+    {
+      "question": "Q4/4 — Duplicate uploads: a doctor uploads a file whose content is identical to an existing document (e.g. re-uploads the dengue FACT sheet). Duplicate chunks would double-weight it in search. What should happen?",
+      "header": "Duplicates",
+      "multiSelect": false,
+      "options": [
+        {
+          "label": "Reject with 409 (Recommended)",
+          "description": "SHA-256 of the file content is stored; an identical upload gets 409 `DUPLICATE_DOCUMENT` with the existing docId."
+        },
+        {
+          "label": "Allow duplicates",
+          "description": "Every upload becomes a new document, even if identical."
+        },
+        {
+          "label": "Replace existing",
+          "description": "Identical content replaces the old document's metadata and chunks, keeping its docId."
+        },
+        {
+          "label": "Same title = duplicate",
+          "description": "Reject by title match (case-insensitive) rather than content hash."
+        }
+      ]
+    }
+  ]
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+Your questions have been answered: "Q4/4 — Duplicate uploads: a doctor uploads a file whose content is identical to an existing document (e.g. re-uploads the dengue FACT sheet). Duplicate chunks would double-weight it in search. What should happen?"="Reject with 409 (Recommended)". You can now continue with these answers in mind.
+
+--------------------------------------------------------------------------------
+
+ASSISTANT:
+All four answers are in. Writing the spec now.
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Write]
+{
+  "file_path": "C:\\Users\\Coditas-Admin\\Desktop\\All Projects\\AiEng-MedHelp\\docs\\modules\\platform\\spec.md",
+  "content": "# platform — Specification\n\nStatus: draft for approval (session 04, 2026-12-01)\nImplements: FR-AUTH-01..03, FR-KB-01..10, FR-TOOL-20 (endpoint side), FR-REG-01..03, NFR-01 (platform part), NFR-02,\nNFR-06, NFR-07, NFR-08, EC-14..EC-18\n\nPer CLAUDE.md this is the thin shell around the agent, so this spec stays short. The interfaces in §2 are what the\nagent modules build on.\n\n## 1. Responsibility\n\n**Does**\n- HTTP Basic security with two seeded users, role rules for every `/api/**` route, JSON errors.\n- Knowledge base: loading the seed corpus, uploading (PDF/TXT/MD), chunking, embedding into SimpleVectorStore,\n  persisting it to a JSON file, rebuilding the document catalog from it at startup, listing and deleting documents.\n- Read-only knowledge-base access for the agent: semantic search with metadata filters, and lookup of a document's\n  chunks (used for the citation-validity check, FR-PIPE-04).\n- Registry: writing entries (disease search here; diagnosis entries are written by the orchestrator through\n  `RegistryService`) and the `GET /api/registry` endpoint.\n- The disease-search endpoint `GET /api/diseases/{name}`, delegating to a `DiseaseProfileProvider` that agent-tools\n  implements.\n\n**Does not**\n- Any LLM call, tool logic, diagnosis session or usage metric. Those belong to agent-tools and agent-orchestrator.\n- Store origin
+... [truncated 19561 chars]
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+File created successfully at: C:\Users\Coditas-Admin\Desktop\All Projects\AiEng-MedHelp\docs\modules\platform\spec.md (file state is current in your context — no need to Read it back)
+
+--------------------------------------------------------------------------------
+
+ASSISTANT:
+Now I'll record the decisions that affect other modules in CLAUDE.md, then commit both changes separately.
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Edit]
+{
+  "replace_all": false,
+  "file_path": "C:\\Users\\Coditas-Admin\\Desktop\\All Projects\\AiEng-MedHelp\\CLAUDE.md",
+  "old_string": "- **Critic (session 03):**",
+  "new_string": "- **Module seams (session 04):** platform owns `GET /api/diseases/{name}` + the registry write, calling a `DiseaseProfileProvider` interface that agent-tools implements (platform ships a `found: false` fallback). Platform exposes `KnowledgeBase` (search, chunksOf) and `RegistryService` and defines the shared records (`DiseaseProfile`, `Citation`, `ChunkHit`).\n- **Restart (session 04):** the vector-store JSON is the source of truth; the H2 document catalog is rebuilt from chunk metadata at startup; the registry resets on restart.\n- **Chunking (session 04):** MD split by `##` section (`section` metadata, sub-split 400/50 tokens); TXT/PDF fixed 400/50 windows (PDF per page). Identical re-upload → 409 by SHA-256.\n- **Critic (session 03):**"
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Edit]
+{
+  "replace_all": false,
+  "file_path": "C:\\Users\\Coditas-Admin\\Desktop\\All Projects\\AiEng-MedHelp\\CLAUDE.md",
+  "old_string": "- Next: session 04, `docs/modules/platform/spec.md`.",
+  "new_string": "- Session 04: `docs/modules/platform/spec.md`.\n- Next: session 05, `docs/modules/platform/test.md`."
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Bash]
+{
+  "command": "cd \"/c/Users/Coditas-Admin/Desktop/All Projects/AiEng-MedHelp\" && git add docs/modules/platform/spec.md && git commit -q -m \"docs(platform): add spec\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\" && git add CLAUDE.md && git commit -q -m \"docs: record session 04 decisions in CLAUDE.md\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\" && git push -q 2>&1 | tail -2; git log --oneline -2",
+  "description": "Commit spec and CLAUDE.md separately, then push"
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+The file C:\Users\Coditas-Admin\Desktop\All Projects\AiEng-MedHelp\CLAUDE.md has been updated successfully. (file state is current in your context — no need to Read it back)
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+The file C:\Users\Coditas-Admin\Desktop\All Projects\AiEng-MedHelp\CLAUDE.md has been updated successfully. (file state is current in your context — no need to Read it back)
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+warning: in the working copy of 'docs/modules/platform/spec.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+a037da5 docs: record session 04 decisions in CLAUDE.md
+74c59f6 docs(platform): add spec
+
+--------------------------------------------------------------------------------
+
+ASSISTANT:
+We're back on track. Session 04 is done: I wrote `docs/modules/platform/spec.md` and added the cross-module decisions to `CLAUDE.md`. Both are committed separately (`74c59f6` for the spec, `a037da5` for CLAUDE.md) and pushed.
+
+**Your answers:**
+1. **Disease search endpoint:** the platform owns the endpoint and the registry write. It calls a `DiseaseProfileProvider` interface that agent-tools will implement later. Until then, the platform returns `found: false` so it can run on its own.
+2. **After a restart:** the saved search index is the source of truth. The document list is rebuilt from it at startup, and the registry starts empty again.
+3. **Splitting documents:** Markdown files are split at each `##` heading, and the heading name is stored with each piece. Long sections are split again into ~400-token pieces with 50 tokens of overlap. TXT files use plain 400/50 pieces; PDFs do the same, page by page.
+4. **Uploading the same file twice:** returns 409 `DUPLICATE_DOCUMENT` along with the existing document's id. Files are matched by a SHA-256 hash of their content.
+
+**What's in the spec:** 32 rules (PLAT-S01 to S61) covering:
+- the endpoints and who may call them;
+- the Java interfaces the agent modules will use: `KnowledgeBase` for search and fetching a document's chunks, `RegistryService` and `DiseaseProfileProvider`;
+- the sample-document layout, upload checks, how documents are split, and startup and save order;
+- registry paging;
+- the error codes.
+
+**Decided without asking (tell me if you want any changed):**
+- **Passwords:** they come from the env vars `MEDHELP_DOCTOR_PASSWORD` and `MEDHELP_ADMIN_PASSWORD` and are stored hashed. The app refuses to start if either is missing.
+- **Sample documents:** listed in `seed/manifest.json` with fixed ids like `seed-fact-tuberculosis`. There are 6 named case reports, and every FACT sheet uses the same section headings.
+- **Built-in test cases:**
+  - the hidden "ignore previous instructions" line goes in `seed-case-brucellosis-01`;
+  - the two conflicting TB mortality figures are in `seed-fact-tuberculosis` and `seed-case-tb-01`.
+- **File type check:** the extension and content type must match (a generic `application/octet-stream` is accepted), and a PDF must actually start like a PDF.
+- **Saving the search index:** it's written safely, so a crash mid-save can't damage it, and uploads and deletes run one at a time. If the saved file is damaged, the app refuses to start rather than silently losing uploads.
+- **Deleted sample documents:** if an admin deletes one, it comes back at the next restart.
+- **Paging:** the document list isn't paged. The registry defaults to 20 entries per page (100 max), and its date filters include both end dates (UTC).
+- **Search filters:**
+  - filtering by `yearFrom` leaves out documents with no year;
+  - `topK` must be between 1 and 5.
+- **Shared types:** the platform defines the data types the agent modules share (`DiseaseProfile`, `Citation`, `ChunkHit`, `DiagnosisStatus`).
+
+Next is session 05, the platform's `test.md`. Do you want changes to the spec, or should I end this session and export the log?
+
+--------------------------------------------------------------------------------
+
+USER:
+end this session
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Bash]
+{
+  "command": "cd \"/c/Users/Coditas-Admin/Desktop/All Projects/AiEng-MedHelp\" && node tools/export-session.mjs session-04-platform-spec && git add sessions/ && git commit -q -m \"chore(sessions): add session 04 conversation log\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\" && git push -q 2>&1 | tail -2; git log --oneline -1; git status -sb | head -1",
+  "description": "Export session log, commit and push"
+}
