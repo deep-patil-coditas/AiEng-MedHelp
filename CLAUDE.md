@@ -104,6 +104,9 @@ Rules:
 - **Seed corpus (session 03):** synthetic MD files (labelled synthetic) on 12 fever/systemic-illness diseases: a FACT sheet per disease plus ≥4 RESEARCH case reports. They include test hooks: sarcoidosis has no mortality figure, TB has two conflicting figures, and one case report contains an injection sentence.
 - **Clarification (session 03):** the response is a provisional full answer plus 1–3 questions (`NEEDS_CLARIFICATION`), refined in the same session. Red flags are never held back.
 - **Budget hit (session 03):** best-effort `PARTIAL` answer; the critic still runs; `budgetExhausted: true`; HTTP 200.
+- **Module seams (session 04):** platform owns `GET /api/diseases/{name}` + the registry write, calling a `DiseaseProfileProvider` interface that agent-tools implements (platform ships a `found: false` fallback). Platform exposes `KnowledgeBase` (search, chunksOf) and `RegistryService` and defines the shared records (`DiseaseProfile`, `Citation`, `ChunkHit`).
+- **Restart (session 04):** the vector-store JSON is the source of truth; the H2 document catalog is rebuilt from chunk metadata at startup; the registry resets on restart.
+- **Chunking (session 04):** MD split by `##` section (`section` metadata, sub-split 400/50 tokens); TXT/PDF fixed 400/50 windows (PDF per page). Identical re-upload → 409 by SHA-256.
 - **Critic (session 03):** an unsupported mortality figure becomes "not available"; an uncited entry/test/flag is dropped; a partly supported claim gets `unverified: true`. Citation validity (verbatim snippet) is checked in code.
 
 ## Git workflow
@@ -119,7 +122,8 @@ Rules:
 - Session 01: SDD project setup.
 - Session 02: refocus on agent design; simplified the platform. Sessions 01 and 02 ran in one conversation and share the log `sessions/session-01-setup-and-agent-design`.
 - Session 03: `docs/requirements.md`.
-- Next: session 04, `docs/modules/platform/spec.md`.
+- Session 04: `docs/modules/platform/spec.md`.
+- Next: session 05, `docs/modules/platform/test.md`.
 
 ## Working with the user
 
