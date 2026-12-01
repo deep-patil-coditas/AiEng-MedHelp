@@ -16,18 +16,23 @@ public final class Apps {
     private Apps() {
     }
 
-    public static ConfigurableApplicationContext start(Path storeFile, String... extraProperties) {
-        List<String> props = new ArrayList<>();
-        props.add("medhelp.vector-store.path=" + storeFile.toString().replace('\\', '/'));
-        // A unique in-memory DB per started app, so a "restart" really starts with empty H2.
-        props.add("spring.datasource.url=jdbc:h2:mem:restart-" + System.nanoTime() + ";DB_CLOSE_DELAY=-1");
-        props.addAll(List.of(extraProperties));
+    /**
+     * Starts the app with the test profile and {@link PlatformTestConfig}. {@code overrides} are {@code key=value}
+     * pairs passed as command-line args, so they win over application(-test).yml.
+     */
+    public static ConfigurableApplicationContext start(Path storeFile, String... overrides) {
+        List<String> args = new ArrayList<>();
+        args.add("--medhelp.vector-store.path=" + storeFile.toString().replace('\\', '/'));
+        // A unique in-memory DB per started app, so a "restart" really starts with an empty H2.
+        args.add("--spring.datasource.url=jdbc:h2:mem:restart-" + System.nanoTime() + ";DB_CLOSE_DELAY=-1");
+        args.add("--server.port=0");
+        for (String o : overrides) {
+            args.add("--" + o);
+        }
         return new SpringApplicationBuilder(MedHelpApplication.class, PlatformTestConfig.class)
                 .profiles("test")
                 .web(WebApplicationType.SERVLET)
-                .properties("server.port=0")
-                .properties(props.toArray(String[]::new))
-                .run();
+                .run(args.toArray(String[]::new));
     }
 
     public static FakeEmbeddingModel embedder(ConfigurableApplicationContext ctx) {
