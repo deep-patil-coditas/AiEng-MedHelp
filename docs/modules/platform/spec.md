@@ -94,8 +94,8 @@ public final class DiseaseNames { public static String normalise(String raw); }
 | PLAT-S12 | Size: a file over 10 MB → 413 `FILE_TOO_LARGE` (the multipart limit is configured at 10 MB, and the limit exception is mapped). | FR-KB-06, EC-14 | 11 MB PDF → 413 |
 | PLAT-S13 | Text extraction: TXT/MD are read as UTF-8 with CRLF normalised to LF. PDFs are read per page with the Spring AI PDF reader. If the extracted text is blank after trimming → 422 `NO_EXTRACTABLE_TEXT`. | FR-KB-06, EC-14 | image-only PDF → 422 |
 | PLAT-S14 | Duplicates: the SHA-256 of the raw file bytes is stored as `contentHash`. If a document with the same hash exists → 409 `DUPLICATE_DOCUMENT`, with `existingDocId` in the error body. Nothing is indexed. | D-session04-Q4 | re-upload of the dengue FACT sheet's bytes → 409, `existingDocId: "seed-fact-dengue"` |
-| PLAT-S15 | Chunking, MD: split at lines starting with `## `. Text before the first `##` is section `intro`. `###` and deeper stay inside their `##` section. A section longer than `chunk-size` tokens (default 400) is sub-split with `overlap` tokens (default 50), and every sub-chunk starts with its `## <heading>` line. The `section` metadata is the heading text. | D-session04-Q3 | TB FACT sheet → chunks with `section: "Mortality"`, `"Key symptoms"`, … |
-| PLAT-S16 | Chunking, TXT and PDF: fixed `chunk-size`/`overlap` token windows. PDFs are chunked per page, with `page` (1-based) in the metadata. No `section`. | D-session04-Q3 | 3-page PDF → chunks with `page` 1..3 |
+| PLAT-S15 | Chunking, MD: split at lines starting with `## `. Text before the first `##` is section `intro`. `###` and deeper stay inside their `##` section. A section longer than `chunk-size` tokens (default 200) is sub-split into windows where consecutive windows share `overlap` tokens (default 30), and every sub-chunk starts with its `## <heading>` line (the heading counts towards `chunk-size`). The `section` metadata is the heading text. Tokens are counted with jtokkit `cl100k_base` (as Spring AI's `TokenTextSplitter`); 200 keeps each chunk inside all-MiniLM-L6-v2's 256 word-piece window. | D-session04-Q3, D-session05-Q2 | TB FACT sheet → chunks with `section: "Mortality"`, `"Key symptoms"`, … |
+| PLAT-S16 | Chunking, TXT and PDF: fixed `chunk-size`/`overlap` token windows (cl100k, 200/30 by default). PDFs are chunked per page, with `page` (1-based) in the metadata. No `section`. | D-session04-Q3, D-session05-Q2 | 3-page PDF → chunks with `page` 1..3 |
 | PLAT-S17 | Each chunk is embedded with the configured Spring AI `EmbeddingModel` (local ONNX all-MiniLM-L6-v2) and stored with id `<docId>#<n>` (n from 0) and the metadata `docId, title, diseases, type, year, source, section?, page?, chunkIndex, uploadedBy, uploadedAt, contentHash`. Seed and upload metadata are repeated on every chunk so that PLAT-S07 can rebuild the catalog. | FR-KB-07, FR-KB-08 | — |
 | PLAT-S18 | Indexing is synchronous. The 201 response is sent only after the chunks are in the store and the file is saved, so a search straight after it finds the document. Uploaded docIds are random UUIDs, and `uploadedBy` is the authenticated username. | FR-KB-07, FR-KB-08, EC-16 | upload, then `KnowledgeBase.search` → hit with the new docId |
 | PLAT-S19 | Disease normalisation (`DiseaseNames.normalise`): trim, collapse inner whitespace, lower-case (Locale.ROOT). No synonyms. Used for upload metadata, list filters, search filters and the disease endpoint. | FR-KB-10 | `"  Infective   Endocarditis "` → `"infective endocarditis"`; `"TB"` ≠ `"tuberculosis"` |
@@ -176,7 +176,7 @@ record ApiError(String code, String message) {}  // 409 adds "existingDocId"
 H2 tables: `documents` (the catalog, one row per `DocumentView`, diseases as an element collection) and
 `registry_entries` (+ `registry_cited_docs`).
 
-Configuration (`medhelp.*`): `vector-store.path`, `chunking.chunk-size` (400), `chunking.overlap` (50),
+Configuration (`medhelp.*`): `vector-store.path`, `chunking.chunk-size` (200), `chunking.overlap` (30),
 `search.top-k` (5), `upload.max-size` (10MB), `seed.enabled` (true).
 
 ## 5. Edge cases
@@ -237,3 +237,4 @@ save). A failed save after an add rolls the add back from the in-memory store, a
 | D-session04-A7 | Decided without asking | Document list not paginated; registry paginated (20 default, 100 max), dates inclusive UTC |
 | D-session04-A8 | Decided without asking | `yearFrom` filter excludes documents without a year; `topK` 1..5 |
 | D-session04-A9 | Decided without asking | Platform defines the shared records (`DiseaseProfile`, `Citation`, `ChunkHit`, `DiagnosisStatus`) that agent modules use |
+| D-session05-Q2 | Which tokenizer counts chunk tokens; 400 tokens exceed the embedding model's 256 word-piece window (found while writing test.md) | jtokkit `cl100k_base`; defaults lowered to 200/30 (supersedes the 400/50 in D-session04-Q3); the heading line counts towards the size |
