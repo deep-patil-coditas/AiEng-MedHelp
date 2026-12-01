@@ -136,7 +136,7 @@ distinctive term `weilsdisease`.
 | ID | Spec rule(s) | Given | When | Then | Data |
 |---|---|---|---|---|---|
 | PLAT-T54 | PLAT-S50 | Fresh start | `search({query: "mortality", disease: "  TUBERCULOSIS ", type: FACT})` | ≥ 1 hit, all with `docId: seed-fact-tuberculosis`. At most 5 hits, scores non-increasing, each hit has the full chunk `text` | — |
-| PLAT-T55 | PLAT-S50 | Uploads: `with-year.md` (year 2024) and `no-year.md` (no year), both containing `quokkafever` | `search({query: "quokkafever", yearFrom: 2020})`; the same without `yearFrom` | With `yearFrom`: only `with-year.md`'s docId. Without: both | — |
+| PLAT-T55 | PLAT-S50 | Uploads: `with-year.md` (year 2024) and `no-year.md` (no year), both containing `quokkafever` | `search({query: "quokkafever", yearFrom: 2020})`; the same without `yearFrom` | With `yearFrom`: `with-year.md`'s docId is among the hits, `no-year.md`'s is not, and every hit has `year ≥ 2020` (search always fills up to top-k, so other documents may appear). Without: both uploads are among the hits | — |
 | PLAT-T56 | PLAT-S50 | — | `search` with `topK` 0 and 6; with a blank `query`; with `topK` null | 0 / 6 / blank → `IllegalArgumentException`. Null → at most 5 hits | — |
 | PLAT-T57 | PLAT-S51 | Fresh start | `chunksOf("seed-fact-tuberculosis")`; `chunksOf("nope")` | Chunks in `chunkIndex` order 0..n-1, each `text` equal to the stored chunk text; empty list for the unknown docId | — |
 
@@ -234,3 +234,4 @@ MD/TXT.
 | D-session05-A4 | Decided without asking | Restart tests start the app twice with `SpringApplicationBuilder` on the same `@TempDir` store path; persistence failures are simulated with a spy persister |
 | D-session05-A5 | Decided without asking | The size-limit test uses an 11 MB TXT rather than a PDF (the limit doesn't depend on the format, and it's cheaper to generate) |
 | D-session05-A6 | Decided without asking | Test IDs go in `@DisplayName("PLAT-Tnn …")`; disease-endpoint tests use a `StubDiseaseProfileProvider` |
+| D-session07-A1 | T55 said "only with-year.md's docId", but PLAT-S50 search has no relevance threshold and fills top-k (found while implementing) | Decided without asking: T55 checks that the no-year doc is excluded and every hit has `year ≥ yearFrom`; no threshold added to the spec |
