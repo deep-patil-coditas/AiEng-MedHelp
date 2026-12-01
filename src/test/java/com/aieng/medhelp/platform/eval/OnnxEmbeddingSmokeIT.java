@@ -30,8 +30,8 @@ class OnnxEmbeddingSmokeIT {
     void realEmbeddings(@TempDir Path dir) {
         try (ConfigurableApplicationContext ctx = new SpringApplicationBuilder(MedHelpApplication.class)
                 .profiles("test")
-                .web(WebApplicationType.NONE)
-                .run("--spring.ai.model.embedding=transformers",
+                .web(WebApplicationType.SERVLET)
+                .run("--spring.ai.model.embedding=transformers", "--server.port=0",
                         "--medhelp.vector-store.path=" + dir.resolve("vector-store.json").toString().replace('\\', '/'),
                         "--spring.datasource.url=jdbc:h2:mem:onnx-smoke;DB_CLOSE_DELAY=-1")) {
             EmbeddingModel model = ctx.getBean(EmbeddingModel.class);
