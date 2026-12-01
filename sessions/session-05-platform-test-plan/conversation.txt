@@ -1,0 +1,454 @@
+Session folder : session-05-platform-test-plan
+Session id     : bf24dd05-813a-473c-ad00-38e6b9acd777
+Started        : 2026-12-01T05:27:01.663Z
+Exported       : 2026-12-01T05:33:28.225Z
+================================================================================
+
+USER:
+start session 05
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Skill]
+{
+  "skill": "sdd-workflow",
+  "args": "start session 05: docs/modules/platform/test.md"
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+Launching skill: sdd-workflow
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Bash]
+{
+  "command": "cd \"/c/Users/Coditas-Admin/Desktop/All Projects/AiEng-MedHelp\" && node ~/.claude/skills/sdd-workflow/scripts/sdd-status.mjs; ls sessions docs docs/modules/*; wc -l docs/requirements.md docs/modules/platform/spec.md; tail -60 sessions/session-04*/conversation.txt",
+  "description": "Check SDD status and recent session log"
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+CLAUDE.md      : yes
+requirements.md: yes
+export tool    : yes
+modules (from CLAUDE.md):
+  platform       spec - -
+  agent-tools    - - -
+  agent-orchestrator - - -
+  agent-eval     - - -
+last session   : session-04-platform-spec
+this session   : 05
+next doc step  : write docs/modules/platform/test.md (or implement earlier modules first — check code)
+docs:
+modules
+requirements.md
+
+docs/modules/platform:
+spec.md
+
+sessions:
+session-01-setup-and-agent-design
+session-03-requirements
+session-04-platform-spec
+  302 docs/requirements.md
+  239 docs/modules/platform/spec.md
+  541 total
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+The file C:\Users\Coditas-Admin\Desktop\All Projects\AiEng-MedHelp\CLAUDE.md has been updated successfully. (file state is current in your context — no need to Read it back)
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+warning: in the working copy of 'docs/modules/platform/spec.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+a037da5 docs: record session 04 decisions in CLAUDE.md
+74c59f6 docs(platform): add spec
+
+--------------------------------------------------------------------------------
+
+ASSISTANT:
+We're back on track. Session 04 is done: I wrote `docs/modules/platform/spec.md` and added the cross-module decisions to `CLAUDE.md`. Both are committed separately (`74c59f6` for the spec, `a037da5` for CLAUDE.md) and pushed.
+
+**Your answers:**
+1. **Disease search endpoint:** the platform owns the endpoint and the registry write. It calls a `DiseaseProfileProvider` interface that agent-tools will implement later. Until then, the platform returns `found: false` so it can run on its own.
+2. **After a restart:** the saved search index is the source of truth. The document list is rebuilt from it at startup, and the registry starts empty ag
+... [truncated 3123 chars]
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Read]
+{
+  "file_path": "C:\\Users\\Coditas-Admin\\Desktop\\All Projects\\AiEng-MedHelp\\docs\\modules\\platform\\spec.md"
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+1	# platform — Specification
+2	
+3	Status: draft for approval (session 04, 2026-12-01)
+4	Implements: FR-AUTH-01..03, FR-KB-01..10, FR-TOOL-20 (endpoint side), FR-REG-01..03, NFR-01 (platform part), NFR-02,
+5	NFR-06, NFR-07, NFR-08, EC-14..EC-18
+6	
+7	Per CLAUDE.md this is the thin shell around the agent, so this spec stays short. The interfaces in §2 are what the
+8	agent modules build on.
+9	
+10	## 1. Responsibility
+11	
+12	**Does**
+13	- HTTP Basic security with two seeded users, role rules for every `/api/**` route, JSON errors.
+14	- Knowledge base: loading the seed corpus, uploading (PDF/TXT/MD), chunking, embedding into SimpleVectorStore,
+15	  persisting it to a JSON file, rebuilding the document catalog from it at startup, listing and deleting documents.
+16	- Read-only knowledge-base access for the agent: semantic search with metadata filters, and lookup of a document's
+17	  chunks (used for the citation-validity check, FR-PIPE-04).
+18	- Registry: writing entries (disease search here; diagnosis entries are written by the orchestrator through
+19	  `RegistryService`) and the `GET /api/registry` endpoint.
+20	- The disease-search endpoint `GET /api/diseases/{name}`, delegating to a `DiseaseProfileProvider` that agent-tools
+21	  implements.
+22	
+23	**Does not**
+24	- Any LLM call, tool logic, diagnosis session or usage metric. Those belong to agent-tools and agent-orchestrator.
+25	- Store original uploaded files. Only the chunks (text + metadata) are kept.
+26	
+27	## 2. Public interface
+28	
+29	### 2.1 REST endpoints
+30	
+31	| Method + path | Role | Success | Spec rules |
+32	|---|---|---|---|
+33	| `POST /api/documents` (multipart: `file`, `title`, `diseases` (repeatable), `type`, `source?`, `year?`) | DOCTOR, ADMIN | 201 `DocumentView` | PLAT-S10..S19 |
+34	| `GET /api/documents?disease=&type=` | DOCTOR, ADMIN | 200 `DocumentView[]` | PLAT-S20 |
+35	| `GET /api/documents/{docId}` | DOCTOR, ADMIN | 200 `DocumentView` | PLAT-S21 |
+36	| `DELETE /api/documents/{docId}` | ADMIN | 20
+... [truncated 19505 chars]
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Read]
+{
+  "file_path": "C:\\Users\\Coditas-Admin\\Desktop\\All Projects\\AiEng-MedHelp\\docs\\requirements.md"
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+1	# AiEng-MedHelp — Requirements
+2	
+3	Status: draft for approval (session 03). Source of truth for project-wide decisions: `CLAUDE.md`.
+4	Per CLAUDE.md, the agent sections (§5–§9) carry the most detail; the platform sections stay short.
+5	
+6	## 1. Purpose and scope
+7	
+8	AiEng-MedHelp is a **diagnosis assistant agent for doctors**. A doctor types the current patient's symptoms in free
+9	text. The agent returns red flags, a ranked differential with mortality figures, the tests that best separate the
+10	candidates, and clarifying questions when it cannot separate them. Every claim is grounded in, and cited from, the
+11	research/facts documents in the knowledge base.
+12	
+13	The project's real subject is **agent design**: the architecture, the tool contracts, guardrails, efficiency and
+14	evaluation. The application around the agent is deliberately thin.
+15	
+16	**In scope**
+17	- The diagnosis agent (structure → reason → verify) with 6 tools, session memory, structured output and budgets.
+18	- Disease search (mortality + facts, with citations).
+19	- A knowledge base: seeded at startup, extended by upload (PDF/TXT/MD), searchable immediately.
+20	- A registry audit log of searches and diagnoses.
+21	- An offline golden-case evaluation that calls the real Claude models.
+22	
+23	**Out of scope**
+24	- Patient records of any kind. Patient information exists only inside uploaded documents (e.g. case reports).
+25	- A UI. The interface is REST only.
+26	- Treatment or prescribing advice.
+27	- Persisting symptom text anywhere.
+28	- Using the LLM's general medical knowledge as a source of facts (it may reason, but not supply facts or figures).
+29	- Document approval workflows, versioning, multi-tenancy, or production deployment.
+30	- Languages other than English.
+31	
+32	## 2. Glossary
+33	
+34	| Term | Meaning |
+35	|------|---------|
+36	| Document | An uploaded or seeded research/facts file with metadata (title, diseases, type, source, year). |
+37	| Type | `RESEARCH` (studies, case repor
+... [truncated 22143 chars]
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Grep]
+{
+  "pattern": "^## .*[Tt]est",
+  "path": "C:\\Users\\Coditas-Admin\\.claude\\skills\\sdd-workflow\\references\\templates.md",
+  "output_mode": "content"
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+43:## test.md — `docs/modules/<module>/test.md`
+54:## Coverage        (every spec rule → ≥1 test; every sample file the module touches → listed)
+55:## Not tested here (covered by …)
+65:## 3. Steps               (each ends green or with intentionally failing tests, with its commit message)
+67:## 5. Definition of done  (all test.md IDs implemented and passing; spec unchanged or updated first)
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Read]
+{
+  "file_path": "C:\\Users\\Coditas-Admin\\.claude\\skills\\sdd-workflow\\references\\templates.md",
+  "offset": 40,
+  "limit": 20
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+40	## 8. Decision log
+41	```
+42	
+43	## test.md — `docs/modules/<module>/test.md`
+44	
+45	```markdown
+46	# <module> — Test cases
+47	Derived from: docs/modules/<module>/spec.md (commit)
+48	Test location / fixtures: …
+49	
+50	| ID | Spec rule(s) | Given | When | Then | Data |
+51	|---|---|---|---|---|---|
+52	| <MODULE>-T01 | <MODULE>-S01 | … | … | … | sample file / inline |
+53	
+54	## Coverage        (every spec rule → ≥1 test; every sample file the module touches → listed)
+55	## Not tested here (covered by …)
+56	## Decision log
+57	```
+58	
+59	## plan.md — `docs/modules/<module>/plan.md`
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: AskUserQuestion]
+{
+  "questions": [
+    {
+      "question": "Q1/2 — Embeddings in `mvnw test`. The spec uses local ONNX all-MiniLM-L6-v2, which Spring AI downloads (~90 MB) on first use, but NFR-02/03 require offline, deterministic tests. Upload/search tests (e.g. PLAT-S50: query \"mortality\" filtered to tuberculosis FACT → hits only from seed-fact-tuberculosis) need some EmbeddingModel. What should platform tests use?",
+      "header": "Embeddings",
+      "multiSelect": false,
+      "options": [
+        {
+          "label": "Fake + eval smoke (Recommended)",
+          "description": "A deterministic word-hash EmbeddingModel in all `mvnw test` tests (offline, fast, keyword overlap still ranks sensibly). One real-ONNX smoke test runs only under `-Peval`, which needs network anyway."
+        },
+        {
+          "label": "Fake only",
+          "description": "Deterministic fake everywhere; the real ONNX wiring is only exercised by running the app and indirectly by the eval."
+        },
+        {
+          "label": "Real ONNX, cached",
+          "description": "Real model in all tests; first run downloads ~90 MB, then cached. Slower, and the first run isn't offline."
+        },
+        {
+          "label": "Real ONNX, committed",
+          "description": "Commit the ONNX model + tokenizer under src/test/resources (~90 MB in git) so tests are offline and real."
+        }
+      ]
+    }
+  ]
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+Your questions have been answered: "Q1/2 — Embeddings in `mvnw test`. The spec uses local ONNX all-MiniLM-L6-v2, which Spring AI downloads (~90 MB) on first use, but NFR-02/03 require offline, deterministic tests. Upload/search tests (e.g. PLAT-S50: query "mortality" filtered to tuberculosis FACT → hits only from seed-fact-tuberculosis) need some EmbeddingModel. What should platform tests use?"="Fake + eval smoke (Recommended)". You can now continue with these answers in mind.
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: AskUserQuestion]
+{
+  "questions": [
+    {
+      "question": "Q2/2 — Spec gap in chunking (PLAT-S15/S16): \"400 tokens / 50 overlap\" doesn't say which tokenizer counts tokens, and all-MiniLM-L6-v2 only embeds the first 256 word-pieces, so the tail of a 400-token chunk would be invisible to search. Tests like \"a long TB section is sub-split\" need an exact rule. Which should the spec say? (I'll amend spec.md in its own commit.)",
+      "header": "Chunk size",
+      "multiSelect": false,
+      "options": [
+        {
+          "label": "200/30 cl100k (Recommended)",
+          "description": "Count with jtokkit cl100k (what Spring AI's TokenTextSplitter uses), chunk 200 tokens, overlap 30, which fits within the model's 256 word-piece window. Defaults stay configurable."
+        },
+        {
+          "label": "Keep 400/50 cl100k",
+          "description": "Count with jtokkit cl100k, keep 400/50 and accept that the embedding only sees roughly the first 256 word-pieces of each chunk."
+        },
+        {
+          "label": "256 WordPiece",
+          "description": "Count with the model's own WordPiece tokenizer, chunk 256 / overlap 32: exact fit, but couples chunking to the embedding tokenizer."
+        },
+        {
+          "label": "Words, not tokens",
+          "description": "Count whitespace-separated words: 150 words / 20 overlap. Simple and tokenizer-free, roughly fits the window."
+        }
+      ]
+    }
+  ]
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+Your questions have been answered: "Q2/2 — Spec gap in chunking (PLAT-S15/S16): "400 tokens / 50 overlap" doesn't say which tokenizer counts tokens, and all-MiniLM-L6-v2 only embeds the first 256 word-pieces, so the tail of a 400-token chunk would be invisible to search. Tests like "a long TB section is sub-split" need an exact rule. Which should the spec say? (I'll amend spec.md in its own commit.)"="200/30 cl100k (Recommended)". You can now continue with these answers in mind.
+
+--------------------------------------------------------------------------------
+
+ASSISTANT:
+I'll amend the spec first (its own commit), then write test.md.
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Bash]
+{
+  "command": "cd \"/c/Users/Coditas-Admin/Desktop/All Projects/AiEng-MedHelp\" && grep -n \"400\\|50 tok\\|/50\" docs/modules/platform/spec.md CLAUDE.md docs/requirements.md",
+  "description": "Find chunk size mentions"
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+docs/modules/platform/spec.md:92:| PLAT-S10 | Metadata validation: `title` 1..200 chars after trim. `diseases` 1..10 entries, each 1..100 chars, normalised (PLAT-S19) and de-duplicated. `type` ∈ {`RESEARCH`, `FACT`}. `source` ≤ 300 chars. `year` 1900..current UTC year. Any violation → 400 `VALIDATION_ERROR` naming the field. | FR-KB-05 | `year=2027` (today is 2026) → 400 |
+docs/modules/platform/spec.md:97:| PLAT-S15 | Chunking, MD: split at lines starting with `## `. Text before the first `##` is section `intro`. `###` and deeper stay inside their `##` section. A section longer than `chunk-size` tokens (default 400) is sub-split with `overlap` tokens (default 50), and every sub-chunk starts with its `## <heading>` line. The `section` metadata is the heading text. | D-session04-Q3 | TB FACT sheet → chunks with `section: "Mortality"`, `"Key symptoms"`, … |
+docs/modules/platform/spec.md:115:| PLAT-S30 | `GET /api/diseases/{name}`: `name` is normalised (PLAT-S19); blank or > 100 chars → 400. The endpoint calls `DiseaseProfileProvider.profile(normalised)` and returns its result unchanged as JSON with 200, including when `found: false`. | FR-TOOL-20, EC-15 | `kala-azar` → 200 `{disease: "kala-azar", found: false, ...}` |
+docs/modules/platform/spec.md:125:| PLAT-S42 | `GET /api/registry`: a DOCTOR sees only entries with their `username`; an ADMIN sees all. Filters: `queryType`; `from` / `to` as ISO dates (`yyyy-MM-dd`, UTC, both inclusive); `from > to` → 400. Sorted newest first. | FR-REG-03 | `doctor` → only `doctor`'s entries |
+docs/modules/platform/spec.md:126:| PLAT-S43 | Pagination: `page` default 0, `size` default 20, max 100. Out of range → 400. The response is `{content[], page, size, totalElements, totalPages}`. | FR-REG-03 | `size=500` → 400 |
+docs/modules/platform/spec.md:179:Configuration (`medhelp.*`): `vector-store.path`, `chunking.chunk-size` (400), `chunking.overlap` (50),
+docs/modules/platform/spec.md:203:| `VALIDATION_ERROR` | 400 | Metadata, query parame
+... [truncated 883 chars]
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Bash]
+{
+  "command": "cd \"/c/Users/Coditas-Admin/Desktop/All Projects/AiEng-MedHelp\" && python - <<'EOF'\nimport io\np='docs/modules/platform/spec.md'\ns=io.open(p,encoding='utf-8').read()\nreps=[\n(\"A section longer than `chunk-size` tokens (default 400) is sub-split with `overlap` tokens (default 50), and every sub-chunk starts with its `## <heading>` line. The `section` metadata is the heading text. | D-session04-Q3 |\",\n \"A section longer than `chunk-size` tokens (default 200) is sub-split into windows where consecutive windows share `overlap` tokens (default 30), and every sub-chunk starts with its `## <heading>` line (the heading counts towards `chunk-size`). The `section` metadata is the heading text. Tokens are counted with jtokkit `cl100k_base` (as Spring AI's `TokenTextSplitter`); 200 keeps each chunk inside all-MiniLM-L6-v2's 256 word-piece window. | D-session04-Q3, D-session05-Q2 |\"),\n(\"| PLAT-S16 | Chunking, TXT and PDF: fixed `chunk-size`/`overlap` token windows. PDFs are chunked per page, with `page` (1-based) in the metadata. No `section`. | D-session04-Q3 |\",\n \"| PLAT-S16 | Chunking, TXT and PDF: fixed `chunk-size`/`overlap` token windows (cl100k, 200/30 by default). PDFs are chunked per page, with `page` (1-based) in the metadata. No `section`. | D-session04-Q3, D-session05-Q2 |\"),\n(\"`chunking.chunk-size` (400), `chunking.overlap` (50)\",\"`chunking.chunk-size` (200), `chunking.overlap` (30)\"),\n(\"| D-session04-A9 | Decided without asking | Platfor
+... [truncated 1301 chars]
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+Python was not found; run without arguments to install from the Microsoft Store, or disable this shortcut from Settings > Apps > Advanced app settings > App execution aliases.
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Bash]
+{
+  "command": "cd \"/c/Users/Coditas-Admin/Desktop/All Projects/AiEng-MedHelp\" && cat > \"$TEMP/amend.mjs\" <<'EOF'\nimport fs from 'fs';\nfunction apply(p, reps){ let s=fs.readFileSync(p,'utf8'); for(const [a,b] of reps){ if(s.split(a).length!==2) throw new Error('miss: '+a.slice(0,60)); s=s.replace(a,()=>b);} fs.writeFileSync(p,s); }\napply('docs/modules/platform/spec.md',[\n[\"A section longer than `chunk-size` tokens (default 400) is sub-split with `overlap` tokens (default 50), and every sub-chunk starts with its `## <heading>` line. The `section` metadata is the heading text. | D-session04-Q3 |\",\n \"A section longer than `chunk-size` tokens (default 200) is sub-split into windows where consecutive windows share `overlap` tokens (default 30), and every sub-chunk starts with its `## <heading>` line (the heading counts towards `chunk-size`). The `section` metadata is the heading text. Tokens are counted with jtokkit `cl100k_base` (as Spring AI's `TokenTextSplitter`); 200 keeps each chunk inside all-MiniLM-L6-v2's 256 word-piece window. | D-session04-Q3, D-session05-Q2 |\"],\n[\"| PLAT-S16 | Chunking, TXT and PDF: fixed `chunk-size`/`overlap` token windows. PDFs are chunked per page, with `page` (1-based) in the metadata. No `section`. | D-session04-Q3 |\",\n \"| PLAT-S16 | Chunking, TXT and PDF: fixed `chunk-size`/`overlap` token windows (cl100k, 200/30 by default). PDFs are chunked per page, with `page` (1-based) in the metadata. No `section`. | D-session04-Q3, D-sess
+... [truncated 1291 chars]
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/modules/platform/spec.md', LF will be replaced by CRLF the next time Git touches it
+ CLAUDE.md                     | 2 +-
+ docs/modules/platform/spec.md | 7 ++++---
+ 2 files changed, 5 insertions(+), 4 deletions(-)
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Bash]
+{
+  "command": "cd \"/c/Users/Coditas-Admin/Desktop/All Projects/AiEng-MedHelp\" && git add docs/modules/platform/spec.md && git commit -q -m \"docs(platform): define chunk tokenizer and lower chunk size to 200/30\n\nSpec gap found while writing test.md: token counting is now jtokkit cl100k_base,\nand 200-token chunks fit all-MiniLM-L6-v2's 256 word-piece window.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\" && git log --oneline -1",
+  "description": "Commit spec amendment"
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+warning: in the working copy of 'docs/modules/platform/spec.md', LF will be replaced by CRLF the next time Git touches it
+2a129f2 docs(platform): define chunk tokenizer and lower chunk size to 200/30
+
+--------------------------------------------------------------------------------
+
+ASSISTANT:
+Spec amended and committed (`2a129f2`). Now writing test.md.
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Write]
+{
+  "file_path": "C:\\Users\\Coditas-Admin\\Desktop\\All Projects\\AiEng-MedHelp\\docs\\modules\\platform\\test.md",
+  "content": "# platform — Test cases\n\nStatus: draft for approval (session 05, 2026-12-01)\nDerived from: `docs/modules/platform/spec.md` (commit `2a129f2`)\n\n## Test setup\n\n**Location:** `src/test/java/.../platform/**`. Every test method carries its ID in `@DisplayName(\"PLAT-Tnn …\")`.\nAll of these run under plain `./mvnw test` (offline, no chat model, no ONNX download), except PLAT-T60, which runs\nonly under `-Peval`.\n\n**Test kinds**\n- *Unit*: plain JUnit, no Spring (chunker, `DiseaseNames`, metadata validator, seed-corpus content checks).\n- *Web/integration*: `@SpringBootTest` + MockMvc + spring-security-test, real H2, real `SimpleVectorStore`.\n- *Restart*: starts the application twice with `SpringApplicationBuilder`, using the same `@TempDir` store path.\n\n**Shared fixtures**\n\n| Fixture | What it is |\n|---|---|\n| `FakeEmbeddingModel` | Deterministic 384-dim `EmbeddingModel` (D-session05-Q1). Lower-cases the text, splits on `[^a-z0-9]+`, adds 1.0 at `floorMod(token.hashCode(), 384)` for each token, then L2-normalises. Text with no tokens gets the unit vector `e0`. It counts calls, and it can be set to throw when the text contains `failembed`. Registered as `@Primary` in a `@TestConfiguration`. |\n| `TestClock` | A mutable `Clock`, starting at `2026-12-01T10:00:00Z`. The platform reads the time from a `Clock` bean (needed for the year limit,
+... [truncated 21221 chars]
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+File created successfully at: C:\Users\Coditas-Admin\Desktop\All Projects\AiEng-MedHelp\docs\modules\platform\test.md (file state is current in your context — no need to Read it back)
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Bash]
+{
+  "command": "cd \"/c/Users/Coditas-Admin/Desktop/All Projects/AiEng-MedHelp\" && cat > \"$TEMP/amend2.mjs\" <<'EOF'\nimport fs from 'fs';\nconst p='CLAUDE.md'; let s=fs.readFileSync(p,'utf8');\nconst a=\"- Next: session 05, `docs/modules/platform/test.md`.\";\nif(s.split(a).length!==2) throw new Error('miss');\ns=s.replace(a,\"- Session 05: `docs/modules/platform/test.md` (+ spec amendment: chunk sizes).\\n- Next: session 06, `docs/modules/platform/plan.md`.\");\nconst b=\"- **Critic (session 03):**\";\ns=s.replace(b,\"- **Test embeddings (session 05):** `mvnw test` uses a deterministic word-hash `FakeEmbeddingModel`; the real ONNX model is only exercised by a smoke test under `-Peval`. The platform reads time from a `Clock` bean (tests use a mutable clock).\\n\"+b);\nfs.writeFileSync(p,s);\nEOF\nnode \"$TEMP/amend2.mjs\" && git add docs/modules/platform/test.md && git commit -q -m \"docs(platform): add test plan\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\" && git add CLAUDE.md && git commit -q -m \"docs: record session 05 decisions in CLAUDE.md\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\" && git push -q 2>&1 | tail -2; git log --oneline -4; git status -sb | head -1",
+  "description": "Commit test plan and CLAUDE.md, push"
+}
+
+--------------------------------------------------------------------------------
+
+[TOOL RESULT]
+warning: in the working copy of 'docs/modules/platform/test.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+feb5d9c docs: record session 05 decisions in CLAUDE.md
+e9fe06d docs(platform): add test plan
+2a129f2 docs(platform): define chunk tokenizer and lower chunk size to 200/30
+709156d chore(sessions): add session 04 conversation log
+## main...origin/main
+
+--------------------------------------------------------------------------------
+
+ASSISTANT:
+Session 05's main work is done. I wrote `docs/modules/platform/test.md` with 60 test cases (PLAT-T01 to T60), and every spec rule has at least one test. While writing it I found a gap in the spec, so I fixed the spec first. There are three separate commits, all pushed:
+
+- `2a129f2`: the spec change
+- `e9fe06d`: test.md
+- `feb5d9c`: CLAUDE.md
+
+**Your answers:**
+1. **Embeddings in tests:** plain `mvnw test` uses a fake embedding model that turns each word into a fixed number. It works offline and gives the same results every run. One test with the real ONNX model (T60) runs only under `-Peval`.
+2. **Chunk size (the spec gap):** tokens are now counted with jtokkit `cl100k_base`, and the defaults drop to 200 tokens with 30 overlap. The old 400 was too long: the embedding model only reads the first 256 word-pieces of a chunk, so the rest of each chunk could never be found by search. The `##` heading line counts towards the 200. I updated PLAT-S15 and S16, the config defaults and the spec's decision log.
+
+**What's in test.md:**
+- Login and roles.
+- Checks on the seed files, including the three test hooks.
+- Startup and restart: restoring from the saved index, a deleted seed document coming back, and a damaged index file stopping startup.
+- Upload checks: field rules, file format, size, files with no text, and duplicates.
+- Chunking, measured with the real tokenizer.
+- Document list, fetch and delete.
+- Disease search and the registry entry it writes.
+- Registry: who sees what, date filters and paging.
+- The search and chunk-lookup interfaces the agent will use.
+- Error bodies, and a check that document text never appears in the logs.
+
+The file also has a coverage table and a "Not tested here" list saying which module covers what instead.
+
+**Decided without asking (tell me if you want any changed):**
+- **Seed files:** the tests use the real seed files, not a separate test copy.
+- **Test files:** the PDFs (including the image-only one) and the 11 MB file are generated when the tests run. No binary files go into git.
+- **Clock:** the platform must read the time from a `Clock` bean. Tests use a clock they can move, starting at `2026-12-01T10:00:00Z`. It controls the year limit, upload times and the registry date tests.
+- **Restart tests:** these start the app twice using the same temporary index file. Save failures are faked with a stand-in that throws.
+- **Size-limit test:** it uses an 11 MB TXT file rather than a PDF, because the limit is the same for every format.
+- **Test IDs:** each ID goes in `@DisplayName("PLAT-Tnn …")`. Disease-search tests use a stub profile provider.
+
+Next is session 06, the platform's `plan.md`. Do you want changes to test.md, or should I end this session and export the log?
+
+--------------------------------------------------------------------------------
+
+USER:
+end this session
+
+--------------------------------------------------------------------------------
+
+[TOOL CALL: Bash]
+{
+  "command": "cd \"/c/Users/Coditas-Admin/Desktop/All Projects/AiEng-MedHelp\" && node tools/export-session.mjs session-05-platform-test-plan && git add sessions/ && git commit -q -m \"chore(sessions): add session 05 conversation log\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\" && git push -q 2>&1 | tail -2; git log --oneline -1; git status -sb | head -1",
+  "description": "Export session log, commit and push"
+}
