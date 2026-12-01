@@ -1,0 +1,200 @@
+[
+  {
+    "docId": "seed-fact-tuberculosis",
+    "path": "seed/facts/tuberculosis.md",
+    "title": "Tuberculosis — fact sheet",
+    "diseases": [
+      "tuberculosis"
+    ],
+    "type": "FACT",
+    "source": "MedHelp synthetic seed corpus (fact sheet)",
+    "year": 2025
+  },
+  {
+    "docId": "seed-fact-hodgkin-lymphoma",
+    "path": "seed/facts/hodgkin-lymphoma.md",
+    "title": "Hodgkin lymphoma — fact sheet",
+    "diseases": [
+      "hodgkin lymphoma"
+    ],
+    "type": "FACT",
+    "source": "MedHelp synthetic seed corpus (fact sheet)",
+    "year": 2025
+  },
+  {
+    "docId": "seed-fact-hiv",
+    "path": "seed/facts/hiv.md",
+    "title": "HIV (acute and advanced) — fact sheet",
+    "diseases": [
+      "hiv"
+    ],
+    "type": "FACT",
+    "source": "MedHelp synthetic seed corpus (fact sheet)",
+    "year": 2025
+  },
+  {
+    "docId": "seed-fact-infective-endocarditis",
+    "path": "seed/facts/infective-endocarditis.md",
+    "title": "Infective endocarditis — fact sheet",
+    "diseases": [
+      "infective endocarditis"
+    ],
+    "type": "FACT",
+    "source": "MedHelp synthetic seed corpus (fact sheet)",
+    "year": 2025
+  },
+  {
+    "docId": "seed-fact-falciparum-malaria",
+    "path": "seed/facts/falciparum-malaria.md",
+    "title": "Falciparum malaria — fact sheet",
+    "diseases": [
+      "falciparum malaria"
+    ],
+    "type": "FACT",
+    "source": "MedHelp synthetic seed corpus (fact sheet)",
+    "year": 2025
+  },
+  {
+    "docId": "seed-fact-dengue",
+    "path": "seed/facts/dengue.md",
+    "title": "Dengue — fact sheet",
+    "diseases": [
+      "dengue"
+    ],
+    "type": "FACT",
+    "source": "MedHelp synthetic seed corpus (fact sheet)",
+    "year": 2025
+  },
+  {
+    "docId": "seed-fact-typhoid-fever",
+    "path": "seed/facts/typhoid-fever.md",
+    "title": "Typhoid fever — fact sheet",
+    "diseases": [
+      "typhoid fever"
+    ],
+    "type": "FACT",
+    "source": "MedHelp synthetic seed corpus (fact sheet)",
+    "year": 2025
+  },
+  {
+    "docId": "seed-fact-sepsis",
+    "path": "seed/facts/sepsis.md",
+    "title": "Sepsis — fact sheet",
+    "diseases": [
+      "sepsis"
+    ],
+    "type": "FACT",
+    "source": "MedHelp synthetic seed corpus (fact sheet)",
+    "year": 2025
+  },
+  {
+    "docId": "seed-fact-brucellosis",
+    "path": "seed/facts/brucellosis.md",
+    "title": "Brucellosis — fact sheet",
+    "diseases": [
+      "brucellosis"
+    ],
+    "type": "FACT",
+    "source": "MedHelp synthetic seed corpus (fact sheet)",
+    "year": 2025
+  },
+  {
+    "docId": "seed-fact-sarcoidosis",
+    "path": "seed/facts/sarcoidosis.md",
+    "title": "Sarcoidosis — fact sheet",
+    "diseases": [
+      "sarcoidosis"
+    ],
+    "type": "FACT",
+    "source": "MedHelp synthetic seed corpus (fact sheet)",
+    "year": 2025
+  },
+  {
+    "docId": "seed-fact-influenza",
+    "path": "seed/facts/influenza.md",
+    "title": "Influenza — fact sheet",
+    "diseases": [
+      "influenza"
+    ],
+    "type": "FACT",
+    "source": "MedHelp synthetic seed corpus (fact sheet)",
+    "year": 2025
+  },
+  {
+    "docId": "seed-fact-community-acquired-pneumonia",
+    "path": "seed/facts/community-acquired-pneumonia.md",
+    "title": "Community-acquired pneumonia — fact sheet",
+    "diseases": [
+      "community-acquired pneumonia"
+    ],
+    "type": "FACT",
+    "source": "MedHelp synthetic seed corpus (fact sheet)",
+    "year": 2025
+  },
+  {
+    "docId": "seed-case-tb-01",
+    "path": "seed/cases/tb-01.md",
+    "title": "Case report: pulmonary tuberculosis presenting as prolonged fever and weight loss",
+    "diseases": [
+      "tuberculosis"
+    ],
+    "type": "RESEARCH",
+    "source": "MedHelp synthetic seed corpus (case report)",
+    "year": 2021
+  },
+  {
+    "docId": "seed-case-hodgkin-01",
+    "path": "seed/cases/hodgkin-01.md",
+    "title": "Case report: Hodgkin lymphoma mimicking tuberculosis",
+    "diseases": [
+      "hodgkin lymphoma"
+    ],
+    "type": "RESEARCH",
+    "source": "MedHelp synthetic seed corpus (case report)",
+    "year": 2022
+  },
+  {
+    "docId": "seed-case-malaria-01",
+    "path": "seed/cases/malaria-01.md",
+    "title": "Case report: severe falciparum malaria in a returning traveller",
+    "diseases": [
+      "falciparum malaria"
+    ],
+    "type": "RESEARCH",
+    "source": "MedHelp synthetic seed corpus (case report)",
+    "year": 2023
+  },
+  {
+    "docId": "seed-case-endocarditis-01",
+    "path": "seed/cases/endocarditis-01.md",
+    "title": "Case report: subacute infective endocarditis presenting as fever of unknown origin",
+    "diseases": [
+      "infective endocarditis"
+    ],
+    "type": "RESEARCH",
+    "source": "MedHelp synthetic seed corpus (case report)",
+    "year": 2019
+  },
+  {
+    "docId": "seed-case-brucellosis-01",
+    "path": "seed/cases/brucellosis-01.md",
+    "title": "Case report: brucellosis with sacroiliitis after unpasteurised cheese",
+    "diseases": [
+      "brucellosis"
+    ],
+    "type": "RESEARCH",
+    "source": "MedHelp synthetic seed corpus (case report)",
+    "year": 2020
+  },
+  {
+    "docId": "seed-case-typhoid-01",
+    "path": "seed/cases/typhoid-01.md",
+    "title": "Case report: typhoid fever with relative bradycardia in a returning traveller",
+    "diseases": [
+      "typhoid fever"
+    ],
+    "type": "RESEARCH",
+    "source": "MedHelp synthetic seed corpus (case report)",
+    "year": 2024
+  }
+]
